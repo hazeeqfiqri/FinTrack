@@ -95,7 +95,7 @@
           </div>
           <div>
             <div class="flex flex-wrap items-center gap-2">
-              <h1 class="text-base font-bold tracking-tight sm:text-lg">Hazeeq's 2027–2028 Financial Command Center</h1>
+              <h1 class="text-base font-bold tracking-tight sm:text-lg">FinTracker</h1>
               <span class="rounded-full bg-emerald-500/15 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">MYR • SHARIAH</span>
               <span id="sync-status-badge" class="inline-flex items-center gap-1.5 rounded-full bg-slate-500/15 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-slate-600 dark:text-slate-300">
                 <span id="sync-dot" class="h-2 w-2 rounded-full bg-slate-400"></span>
@@ -103,7 +103,7 @@
               </span>
             </div>
             <p class="hidden text-xs text-slate-500 dark:text-slate-400 sm:block">
-              Gutor Tendering Internship (Jan–Aug '27) → Final Year UTP (Aug '27–Aug '28) → Graduate Engineer (Sep '28+)
+              Mega Plan towards 2030
             </p>
           </div>
         </div>
@@ -162,7 +162,7 @@
       <!-- KPI 2: Gutor Internship Surplus Rate -->
       <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Gutor Intern Inflow</span>
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Internship Inflow</span>
           <span class="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">Jan–Aug '27</span>
         </div>
         <div class="mt-2 font-mono text-2xl font-bold text-emerald-600 dark:text-emerald-400">RM 1,800/mo</div>
@@ -176,7 +176,7 @@
           <span class="rounded-full bg-sky-500/15 px-2 py-0.5 text-[11px] font-semibold text-sky-600 dark:text-sky-400">Aug 2027 Move</span>
         </div>
         <div id="kpi-transition-val" class="mt-2 font-mono text-2xl font-bold text-sky-600 dark:text-sky-400">RM 0 / RM 750</div>
-        <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Shah Alam → Seri Iskandar + moto prep</p>
+        <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Transition Contingency</p>
       </div>
 
       <!-- KPI 4: Deployable War Chest -->
@@ -254,7 +254,7 @@
         <div>
           <span class="inline-block rounded-md bg-emerald-500/10 px-2 py-0.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400">MONTHLY BUDGET &amp; LEDGER</span>
           <h2 class="mt-1.5 text-lg font-bold">Phase Budget Sliders &amp; Transaction Log</h2>
-          <p id="budget-phase-desc" class="text-xs text-slate-500 dark:text-slate-400">Gutor Internship Phase: RM 1,800/mo inflow • Target expenses ~RM 1,150/mo</p>
+          <p id="budget-phase-desc" class="text-xs text-slate-500 dark:text-slate-400">Internship Phase: RM 1,800/mo inflow • Target expenses ~RM 1,150/mo</p>
         </div>
 
         <!-- Phase Switcher Buttons -->
@@ -421,7 +421,7 @@
   </main>
 
   <footer class="border-t border-slate-200 py-6 text-center text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
-    Hazeeq's 2027–2028 Financial Command Center • Firebase v13.4.0 Modular ESM + localStorage Fallback • All amounts in MYR (RM)
+    Financial Command Center • Firebase v13.4.0 Modular ESM + localStorage Fallback • All amounts in MYR (RM)
   </footer>
 
   <!-- ===================================================================== -->
@@ -435,15 +435,15 @@
       debtPaid: 0.0,
       budgetPhase: 'intern', // 'intern' (RM 1,800/mo) or 'utp' (RM 800/mo, cap < RM 600)
       warChest: [
-        { id: 'utp_move', label: 'UTP Transition Buffer', target: 750, current: 0, hint: 'Shah Alam → Seri Iskandar move & moto check' },
-        { id: 'intern_war', label: 'Deployable War Chest', target: 2450, current: 0, hint: 'Gutor internship surplus (RM 800 scholar + RM 1,000 intern)' },
+        { id: 'utp_move', label: 'UTP Transition Buffer', target: 750, current: 0, hint: 'Seri Iskandar move & moto check' },
+        { id: 'intern_war', label: 'Deployable War Chest', target: 2450, current: 0, hint: 'Internship surplus (RM 800 scholar + RM 1,000 intern)' },
         { id: 'emergency_cash', label: 'Emergency Cash Reserve', target: 1200, current: 0, hint: 'Liquid safety buffer during UTP exams' }
       ],
       budgets: {
         intern: {
           inflow: 1800,
           items: [
-            { key: 'rent', label: 'Room Rent (Glenmarie / Shah Alam)', value: 380, min: 0, max: 700, step: 10 },
+            { key: 'rent', label: 'Room Rent', value: 380, min: 0, max: 700, step: 10 },
             { key: 'food', label: 'Meals & Groceries', value: 420, min: 0, max: 900, step: 20 },
             { key: 'commute', label: 'Commute / Fuel / Transit', value: 160, min: 0, max: 500, step: 10 },
             { key: 'utilities_misc', label: 'Data, Utilities & Personal', value: 190, min: 0, max: 500, step: 10 }
@@ -452,16 +452,16 @@
         utp: {
           inflow: 800,
           items: [
-            { key: 'rent', label: 'UTP Hostel / Room Share', value: 120, min: 0, max: 350, step: 10 },
-            { key: 'food', label: 'UTP Cafes & Groceries', value: 280, min: 0, max: 500, step: 10 },
+            { key: 'rent', label: 'Hostel / Room Share', value: 120, min: 0, max: 350, step: 10 },
+            { key: 'food', label: 'Foods & Groceries', value: 280, min: 0, max: 500, step: 10 },
             { key: 'commute', label: 'Motorcycle Fuel & Maintenance', value: 60, min: 0, max: 200, step: 10 },
             { key: 'utilities_misc', label: 'Data, FYP & Essentials', value: 100, min: 0, max: 250, step: 10 }
           ]
         }
       },
       transactions: [
-        { id: 'tx_init_1', date: '2027-01-15', type: 'income', amount: 1800, note: 'Gutor Internship + Scholar Monthly Inflow' },
-        { id: 'tx_init_2', date: '2027-01-20', type: 'expense', amount: 380, note: 'Glenmarie / Shah Alam Room Rent' }
+        { id: 'tx_init_1', date: '2027-01-15', type: 'income', amount: 1800, note: 'Internship + Scholar Monthly Inflow' },
+        { id: 'tx_init_2', date: '2027-01-20', type: 'expense', amount: 380, note: 'Room Rent' }
       ],
       projection: {
         horizon: 20, // 20 (Aug 2028) or 80 (Aug 2033)
