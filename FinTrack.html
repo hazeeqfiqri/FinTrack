@@ -1138,7 +1138,7 @@
         }
         try {
           setSyncStatus("connecting", "Connecting");
-          const ref = doc(db, "users", activeUser.uid, "trackers", FIRESTORE_DOC_ID);
+          const ref = doc(db, "trackers", activeUser.uid, "apps", FIRESTORE_DOC_ID);
           await setDoc(ref, {
             state: latestState,
             updatedAt: Date.now()
