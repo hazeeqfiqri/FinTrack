@@ -1,0 +1,16 @@
+{
+  "name": "Hazeeq Upskilling & Remote Tracker",
+  "short_name": "Upskill",
+  "start_url": "./upskilling_project_tracker.html",
+  "display": "standalone",
+  "background_color": "#0b101b",
+  "theme_color": "#38bdf8",
+  "icons": [
+    {
+      "src": "./icon-upskill.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
