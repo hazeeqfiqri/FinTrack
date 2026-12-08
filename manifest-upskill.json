@@ -1,7 +1,7 @@
 {
   "name": "Hazeeq Upskilling & Remote Tracker",
   "short_name": "Upskill",
-  "start_url": "./upskilling_project_tracker.html",
+  "start_url": "./UpSKill.html",
   "display": "standalone",
   "background_color": "#0b101b",
   "theme_color": "#38bdf8",
