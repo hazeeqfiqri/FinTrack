@@ -1,0 +1,16 @@
+{
+  "name": "Hazeeq Financial Command Center",
+  "short_name": "FinTrack",
+  "start_url": "./FinTrack.html",
+  "display": "standalone",
+  "background_color": "#0b101b",
+  "theme_color": "#10b981",
+  "icons": [
+    {
+      "src": "./icon-fin.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
