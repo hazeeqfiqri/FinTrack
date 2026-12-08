@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hazeeq's 2027–2028 Financial Command Center &amp; Projection Tracker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            slate: {
+              850: '#151e2e',
+              950: '#0b101b',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Custom scrollbars and range sliders for desktop and mobile touchscreens */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.3); border-radius: 9999px; }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.25);
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #10b981;
+      cursor: pointer;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.12); }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200 selection:bg-emerald-500/30">
+
+  <!-- Toast Banner -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-3 rounded-xl border border-emerald-500/30 bg-slate-900/95 px-4 py-3 text-sm font-medium text-white shadow-2xl backdrop-blur-md">
+    <span class="h-2.5 w-2.5 rounded-full bg-emerald-400"></span>
+    <span id="toast-msg">Saved locally</span>
+  </div>
+
+  <!-- Custom Reset Modal (Never uses browser alert/confirm) -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900">
+      <h3 class="text-lg font-bold text-slate-900 dark:text-white">Reset Baseline Roadmap?</h3>
+      <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">
+        This restores default values: RM 356.29 SPayLater debt, RM 750 UTP transition buffer, RM 1,800 internship vs. RM 800 UTP budget phases, and default projection sliders.
+      </p>
+      <div class="mt-6 flex justify-end gap-3">
+        <button type="button" id="confirm-cancel" class="rounded-xl border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800">Cancel</button>
+        <button type="button" id="confirm-ok" class="rounded-xl bg-rose-600 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-500">Reset Default</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Sticky Header: Brand + Firebase Cloud Sync Bar + Backup Controls -->
+  <header class="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur-md dark:border-slate-800/80 dark:bg-slate-950/90">
+    <div class="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-3 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-lg shadow-emerald-500/20">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-base font-bold tracking-tight sm:text-lg">Hazeeq's 2027–2028 Financial Command Center</h1>
+              <span class="rounded-full bg-emerald-500/15 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">MYR • SHARIAH</span>
+              <span id="sync-status-badge" class="inline-flex items-center gap-1.5 rounded-full bg-slate-500/15 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+                <span id="sync-dot" class="h-2 w-2 rounded-full bg-slate-400"></span>
+                <span id="sync-status-text">Local Only</span>
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400">
+              Gutor Tendering Internship (Jan–Aug '27) → Final Year UTP (Aug '27–Aug '28) → Graduate Engineer (Sep '28+)
+            </p>
+          </div>
+        </div>
+
+        <!-- JSON Export / Import / Reset / Theme -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="exportJSON()" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 shadow-sm hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800">
+            <svg class="h-3.5 w-3.5 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            JSON Export
+          </button>
+          <label class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 shadow-sm hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800">
+            <svg class="h-3.5 w-3.5 text-sky-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+            JSON Import
+            <input type="file" id="import-json-input" accept=".json" class="hidden" onchange="importJSON(event)" />
+          </label>
+          <button type="button" onclick="openResetModal()" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-600 shadow-sm hover:border-rose-300 hover:text-rose-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400 dark:hover:border-rose-800 dark:hover:text-rose-400">
+            Reset
+          </button>
+          <button type="button" onclick="toggleTheme()" class="rounded-xl border border-slate-200 bg-white p-2 text-slate-700 shadow-sm hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800" aria-label="Toggle Theme">
+            <svg class="hidden h-4 w-4 dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+            <svg class="block h-4 w-4 dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Firebase Email/Password Cloud Sync Bar -->
+      <div class="flex flex-col justify-between gap-2 rounded-xl border border-slate-200/80 bg-slate-100/80 px-3 py-2 dark:border-slate-800 dark:bg-slate-900/90 md:flex-row md:items-center">
+        <div class="text-[11px] text-slate-600 dark:text-slate-400">
+          <strong class="text-slate-800 dark:text-slate-200">Cloud Sync (<span class="font-mono text-emerald-600 dark:text-emerald-400">fintrack-db4a6</span>):</strong> Sign in with your Firebase account to sync across devices (<code class="font-mono text-[10px]">doc ID: 'financial_center'</code>). Uses <code class="font-mono text-[10px]">localStorage</code> when signed out.
+        </div>
+
+        <div id="auth-signed-out" class="flex flex-wrap items-center gap-2">
+          <input type="email" id="auth-email" placeholder="hazeeq@example.com" class="w-44 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:border-emerald-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950" />
+          <input type="password" id="auth-password" placeholder="Password" class="w-32 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:border-emerald-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950" />
+          <button type="button" id="btn-signin" class="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-500">Sign In &amp; Sync</button>
+        </div>
+
+        <div id="auth-signed-in" class="hidden flex-wrap items-center gap-2 text-xs">
+          <span class="text-slate-500 dark:text-slate-400">Account: <strong id="auth-user-email" class="font-mono text-emerald-600 dark:text-emerald-400"></strong></span>
+          <button type="button" id="btn-signout" class="rounded-lg border border-slate-300 bg-white px-3 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">Sign Out</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+
+    <!-- SECTION 1: DEBT & WAR-CHEST KPI CARDS -->
+    <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <!-- KPI 1: Remaining SPayLater Debt -->
+      <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">SPayLater Remaining</span>
+          <span id="kpi-debt-badge" class="rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-semibold text-amber-600 dark:text-amber-400">Payoff First</span>
+        </div>
+        <div id="kpi-debt-val" class="mt-2 font-mono text-2xl font-bold text-slate-900 dark:text-white">RM 356.29</div>
+        <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Clear in Jan '27 from RM 1,800 intern inflow</p>
+      </div>
+
+      <!-- KPI 2: Gutor Internship Surplus Rate -->
+      <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Gutor Intern Inflow</span>
+          <span class="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">Jan–Aug '27</span>
+        </div>
+        <div class="mt-2 font-mono text-2xl font-bold text-emerald-600 dark:text-emerald-400">RM 1,800/mo</div>
+        <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">RM 800 scholar + RM 1,000 intern allowance</p>
+      </div>
+
+      <!-- KPI 3: UTP Transition Buffer -->
+      <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">UTP Transition Buffer</span>
+          <span class="rounded-full bg-sky-500/15 px-2 py-0.5 text-[11px] font-semibold text-sky-600 dark:text-sky-400">Aug 2027 Move</span>
+        </div>
+        <div id="kpi-transition-val" class="mt-2 font-mono text-2xl font-bold text-sky-600 dark:text-sky-400">RM 0 / RM 750</div>
+        <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Shah Alam → Seri Iskandar + moto prep</p>
+      </div>
+
+      <!-- KPI 4: Deployable War Chest -->
+      <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Deployable War Chest</span>
+          <span class="rounded-full bg-purple-500/15 px-2 py-0.5 text-[11px] font-semibold text-purple-600 dark:text-purple-400">Invest / Runway</span>
+        </div>
+        <div id="kpi-warchest-val" class="mt-2 font-mono text-2xl font-bold text-slate-900 dark:text-white">RM 0.00</div>
+        <p id="kpi-warchest-sub" class="mt-1 text-xs text-slate-500 dark:text-slate-400">Target ~RM 3,200+ net by Aug 2027</p>
+      </div>
+    </section>
+
+    <!-- SECTION 2: SPAYLATER PAYOFF & WAR-CHEST ALLOCATION -->
+    <section class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <!-- Editable / Payable SPayLater Tracker (5 cols) -->
+      <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 lg:col-span-5">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <span class="inline-block rounded-md bg-amber-500/10 px-2 py-0.5 text-xs font-semibold text-amber-600 dark:text-amber-400">DEBT PAYOFF</span>
+            <h2 class="mt-1.5 text-lg font-bold">SPayLater Balance Tracker</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Initial balance: <span id="debt-initial-display" class="font-mono font-semibold">RM 356.29</span></p>
+          </div>
+          <div class="text-right font-mono">
+            <div class="text-[11px] text-slate-400">Cleared</div>
+            <div id="debt-pct-display" class="text-lg font-bold text-emerald-500">0%</div>
+          </div>
+        </div>
+
+        <div class="mt-4 h-3 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+          <div id="debt-progress-bar" class="h-full rounded-full bg-gradient-to-r from-amber-500 to-emerald-500 transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <div class="mt-2 flex justify-between font-mono text-xs text-slate-500 dark:text-slate-400">
+          <span>Paid: <strong id="debt-paid-display" class="text-emerald-500">RM 0.00</strong></span>
+          <span>Remaining: <strong id="debt-rem-display" class="text-amber-500">RM 356.29</strong></span>
+        </div>
+
+        <!-- Log Payment & Edit Initial Balance -->
+        <form onsubmit="handleDebtPayment(event)" class="mt-4 space-y-2.5 rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-950/60">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-semibold">Log Payment (RM)</label>
+            <button type="button" onclick="fillRemainingDebt()" class="text-xs font-semibold text-emerald-600 hover:underline dark:text-emerald-400">Fill Remaining</button>
+          </div>
+          <div class="flex gap-2">
+            <input type="number" step="0.01" min="0.01" id="debt-pay-amount" placeholder="e.g. 356.29" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 font-mono text-xs focus:border-emerald-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900" required />
+            <button type="submit" class="shrink-0 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-500">Pay</button>
+          </div>
+        </form>
+
+        <div class="mt-3 flex items-center justify-between gap-2 text-xs">
+          <label class="text-slate-500 dark:text-slate-400">Adjust Total Debt Baseline (RM):</label>
+          <input type="number" step="0.01" min="0" id="debt-initial-input" onchange="updateInitialDebt(this.value)" class="w-28 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-right font-mono text-xs dark:border-slate-700 dark:bg-slate-950" />
+        </div>
+      </div>
+
+      <!-- War Chest & UTP Transition Buffer Builder (7 cols) -->
+      <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 lg:col-span-7">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="inline-block rounded-md bg-sky-500/10 px-2 py-0.5 text-xs font-semibold text-sky-600 dark:text-sky-400">INTERNSHIP WAR CHEST</span>
+            <h2 class="mt-1.5 text-lg font-bold">UTP Transition (RM 750) &amp; Savings Buckets</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Accumulate during Jan–Aug 2027 internship; separate UTP moving buffer from investable war chest.</p>
+          </div>
+        </div>
+
+        <div id="warchest-list" class="mt-4 space-y-3">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: MONTHLY BUDGET & TRANSACTION LEDGER -->
+    <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-4 dark:border-slate-800">
+        <div>
+          <span class="inline-block rounded-md bg-emerald-500/10 px-2 py-0.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400">MONTHLY BUDGET &amp; LEDGER</span>
+          <h2 class="mt-1.5 text-lg font-bold">Phase Budget Sliders &amp; Transaction Log</h2>
+          <p id="budget-phase-desc" class="text-xs text-slate-500 dark:text-slate-400">Gutor Internship Phase: RM 1,800/mo inflow • Target expenses ~RM 1,150/mo</p>
+        </div>
+
+        <!-- Phase Switcher Buttons -->
+        <div class="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1 dark:border-slate-800 dark:bg-slate-950">
+          <button type="button" id="btn-phase-intern" onclick="setBudgetPhase('intern')" class="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm">
+            Internship (RM 1,800/mo)
+          </button>
+          <button type="button" id="btn-phase-utp" onclick="setBudgetPhase('utp')" class="rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white">
+            Final-Year UTP (RM 800/mo, Cap &lt;RM 600)
+          </button>
+        </div>
+      </div>
+
+      <!-- Budget Summary Strip -->
+      <div class="mt-4 grid grid-cols-2 gap-3 font-mono text-xs sm:grid-cols-4">
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-950">
+          <div class="text-[11px] text-slate-400">Phase Monthly Inflow</div>
+          <div id="budget-inflow-val" class="mt-0.5 text-base font-bold text-slate-900 dark:text-white">RM 1,800</div>
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-950">
+          <div class="text-[11px] text-slate-400">Planned Expenses</div>
+          <div id="budget-planned-val" class="mt-0.5 text-base font-bold text-amber-500">RM 1,150</div>
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-950">
+          <div class="text-[11px] text-slate-400">Logged Phase Spend</div>
+          <div id="budget-logged-val" class="mt-0.5 text-base font-bold text-rose-500">RM 0.00</div>
+        </div>
+        <div class="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3">
+          <div class="text-[11px] text-emerald-700 dark:text-emerald-300">Planned Monthly Surplus</div>
+          <div id="budget-surplus-val" class="mt-0.5 text-base font-bold text-emerald-600 dark:text-emerald-400">RM 650</div>
+        </div>
+      </div>
+
+      <div id="utp-cap-warning" class="mt-3 hidden rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2 text-xs font-medium text-rose-600 dark:text-rose-400">
+        Heads-up: Final-Year UTP planned expenses exceed the RM 600/month guardrail on an RM 800/month scholar allowance.
+      </div>
+
+      <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <!-- Sliders Column (5 cols) -->
+        <div id="budget-sliders-container" class="space-y-3.5 rounded-xl border border-slate-200/80 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-950/60 lg:col-span-5">
+          <!-- Rendered dynamically -->
+        </div>
+
+        <!-- Transaction Logger & Table (7 cols) -->
+        <div class="space-y-4 lg:col-span-7">
+          <form onsubmit="handleAddTx(event)" class="rounded-xl border border-slate-200/80 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-950/60">
+            <h3 class="mb-3 text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Log Cash-Flow Entry</h3>
+            <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-4">
+              <input type="date" id="tx-date" class="rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs dark:border-slate-700 dark:bg-slate-900" required />
+              <select id="tx-type" class="rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs dark:border-slate-700 dark:bg-slate-900">
+                <option value="expense">Expense (-)</option>
+                <option value="income">Allowance / Income (+)</option>
+                <option value="savings">War Chest / Invest (+)</option>
+              </select>
+              <input type="number" step="0.01" min="0.01" id="tx-amount" placeholder="Amount (RM)" class="rounded-lg border border-slate-300 bg-white px-2.5 py-2 font-mono text-xs dark:border-slate-700 dark:bg-slate-900" required />
+              <input type="text" id="tx-note" placeholder="e.g. Room rent / UTP cafe" class="rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs dark:border-slate-700 dark:bg-slate-900" required />
+            </div>
+            <div class="mt-2.5 flex justify-end">
+              <button type="submit" class="rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-500">+ Save Entry</button>
+            </div>
+          </form>
+
+          <div class="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800">
+            <div class="flex items-center justify-between bg-slate-50 px-4 py-2 text-xs font-semibold text-slate-500 dark:bg-slate-950">
+              <span>Logged Entries (<span id="tx-total-count">0</span>)</span>
+              <span class="text-[11px]">Synced to localStorage &amp; Firestore</span>
+            </div>
+            <div id="tx-list-container" class="max-h-56 divide-y divide-slate-200 overflow-y-auto dark:divide-slate-800">
+              <!-- Rendered dynamically -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: 20-MONTH & 5-YEAR PROJECTION SIMULATOR + SHARIAH ALLOCATION -->
+    <section class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <!-- Projection Simulator (8 cols) -->
+      <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 lg:col-span-8">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4 dark:border-slate-800">
+          <div>
+            <span class="inline-block rounded-md bg-purple-500/10 px-2 py-0.5 text-xs font-semibold text-purple-600 dark:text-purple-400">WEALTH PROJECTION</span>
+            <h2 class="mt-1.5 text-lg font-bold">20-Month Student &amp; 5-Year Graduate Simulator</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Jan 2027 → Aug 2028 (20 mos) and Aug 2028 → Aug 2033 (+5 yrs graduate engineering).</p>
+          </div>
+          <div class="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1 dark:border-slate-800 dark:bg-slate-950">
+            <button type="button" id="btn-horizon-20" onclick="setHorizon(20)" class="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white">20-Mo (Thru Aug '28)</button>
+            <button type="button" id="btn-horizon-80" onclick="setHorizon(80)" class="rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-400">+5 Yrs (Thru Aug '33)</button>
+          </div>
+        </div>
+
+        <div class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div class="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3 dark:border-slate-800 dark:bg-slate-950/60">
+            <div class="flex justify-between text-xs font-medium">
+              <span>Intern Monthly Invest</span>
+              <span id="lbl-sim-intern" class="font-mono font-bold text-emerald-500">RM 650</span>
+            </div>
+            <input type="range" id="sim-intern" min="150" max="1200" step="25" value="650" oninput="updateProjection()" class="mt-2 w-full" />
+          </div>
+
+          <div class="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3 dark:border-slate-800 dark:bg-slate-950/60">
+            <div class="flex justify-between text-xs font-medium">
+              <span>UTP Monthly Invest</span>
+              <span id="lbl-sim-utp" class="font-mono font-bold text-sky-500">RM 220</span>
+            </div>
+            <input type="range" id="sim-utp" min="50" max="700" step="10" value="220" oninput="updateProjection()" class="mt-2 w-full" />
+          </div>
+
+          <div class="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3 dark:border-slate-800 dark:bg-slate-950/60">
+            <div class="flex justify-between text-xs font-medium">
+              <span>Annual Return (%)</span>
+              <span id="lbl-sim-rate" class="font-mono font-bold text-purple-500">6.0%</span>
+            </div>
+            <input type="range" id="sim-rate" min="0" max="14" step="0.5" value="6" oninput="updateProjection()" class="mt-2 w-full" />
+          </div>
+        </div>
+
+        <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div class="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3 dark:border-slate-800 dark:bg-slate-950/60">
+            <div class="flex justify-between text-xs font-medium">
+              <span>Graduate Monthly Invest (Aug '28+)</span>
+              <span id="lbl-sim-grad" class="font-mono font-bold text-emerald-500">RM 1,000</span>
+            </div>
+            <input type="range" id="sim-grad" min="300" max="2500" step="50" value="1000" oninput="updateProjection()" class="mt-2 w-full" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-3 font-mono">
+            <div>
+              <div class="text-[10px] uppercase text-slate-400">Aug '28 (20-Mo)</div>
+              <div id="proj-aug28-val" class="text-sm font-bold text-emerald-600 dark:text-emerald-400">RM 0</div>
+            </div>
+            <div>
+              <div class="text-[10px] uppercase text-slate-400">Aug '33 (+5 Yrs)</div>
+              <div id="proj-aug33-val" class="text-sm font-bold text-purple-600 dark:text-purple-400">RM 0</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="relative mt-4 h-72 w-full rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-950">
+          <canvas id="projectionCanvas"></canvas>
+        </div>
+      </div>
+
+      <!-- Shariah Asset Allocation Breakdown (4 cols) -->
+      <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 lg:col-span-4">
+        <span class="inline-block rounded-md bg-teal-500/10 px-2 py-0.5 text-xs font-semibold text-teal-600 dark:text-teal-400">SHARIAH ALLOCATION</span>
+        <h2 class="mt-1.5 text-lg font-bold">Portfolio Mix Blueprint</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Switch between student and 50/35/15 graduate engineering split.</p>
+
+        <div class="mt-3 grid grid-cols-2 gap-1.5 rounded-xl border border-slate-200 bg-slate-100 p-1 dark:border-slate-800 dark:bg-slate-950">
+          <button type="button" id="btn-mix-grad" onclick="setAllocationMode('grad')" class="rounded-lg bg-emerald-600 px-2.5 py-1.5 text-xs font-semibold text-white">Graduate (50/35/15)</button>
+          <button type="button" id="btn-mix-student" onclick="setAllocationMode('student')" class="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-400">Student (70/30)</button>
+        </div>
+
+        <div class="relative mx-auto mt-4 h-44 w-44">
+          <canvas id="allocationCanvas"></canvas>
+        </div>
+
+        <div id="allocation-cards" class="mt-4 space-y-2.5 text-xs">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-slate-200 py-6 text-center text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
+    Hazeeq's 2027–2028 Financial Command Center • Firebase v13.4.0 Modular ESM + localStorage Fallback • All amounts in MYR (RM)
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION STATE & RENDERING ENGINE (localStorage + Cloud Hooks)      -->
+  <!-- ===================================================================== -->
+  <script>
+    const LOCAL_STORAGE_KEY = 'hazeeq_financial_command_2027_v1';
+
+    const DEFAULT_STATE = {
+      debtInitial: 356.29,
+      debtPaid: 0.0,
+      budgetPhase: 'intern', // 'intern' (RM 1,800/mo) or 'utp' (RM 800/mo, cap < RM 600)
+      warChest: [
+        { id: 'utp_move', label: 'UTP Transition Buffer', target: 750, current: 0, hint: 'Shah Alam → Seri Iskandar move & moto check' },
+        { id: 'intern_war', label: 'Deployable War Chest', target: 2450, current: 0, hint: 'Gutor internship surplus (RM 800 scholar + RM 1,000 intern)' },
+        { id: 'emergency_cash', label: 'Emergency Cash Reserve', target: 1200, current: 0, hint: 'Liquid safety buffer during UTP exams' }
+      ],
+      budgets: {
+        intern: {
+          inflow: 1800,
+          items: [
+            { key: 'rent', label: 'Room Rent (Glenmarie / Shah Alam)', value: 380, min: 0, max: 700, step: 10 },
+            { key: 'food', label: 'Meals & Groceries', value: 420, min: 0, max: 900, step: 20 },
+            { key: 'commute', label: 'Commute / Fuel / Transit', value: 160, min: 0, max: 500, step: 10 },
+            { key: 'utilities_misc', label: 'Data, Utilities & Personal', value: 190, min: 0, max: 500, step: 10 }
+          ]
+        },
+        utp: {
+          inflow: 800,
+          items: [
+            { key: 'rent', label: 'UTP Hostel / Room Share', value: 120, min: 0, max: 350, step: 10 },
+            { key: 'food', label: 'UTP Cafes & Groceries', value: 280, min: 0, max: 500, step: 10 },
+            { key: 'commute', label: 'Motorcycle Fuel & Maintenance', value: 60, min: 0, max: 200, step: 10 },
+            { key: 'utilities_misc', label: 'Data, FYP & Essentials', value: 100, min: 0, max: 250, step: 10 }
+          ]
+        }
+      },
+      transactions: [
+        { id: 'tx_init_1', date: '2027-01-15', type: 'income', amount: 1800, note: 'Gutor Internship + Scholar Monthly Inflow' },
+        { id: 'tx_init_2', date: '2027-01-20', type: 'expense', amount: 380, note: 'Glenmarie / Shah Alam Room Rent' }
+      ],
+      projection: {
+        horizon: 20, // 20 (Aug 2028) or 80 (Aug 2033)
+        internMonthly: 650,
+        utpMonthly: 220,
+        gradMonthly: 1000,
+        annualReturn: 6.0
+      },
+      allocationMode: 'grad' // 'grad' (50/35/15) or 'student' (70/30)
+    };
+
+    let state = loadLocalState();
+    let projectionChart = null;
+    let allocationChart = null;
+
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        const parsed = JSON.parse(raw);
+        return {
+          ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
+          ...parsed,
+          budgets: {
+            intern: { ...DEFAULT_STATE.budgets.intern, ...(parsed.budgets?.intern || {}) },
+            utp: { ...DEFAULT_STATE.budgets.utp, ...(parsed.budgets?.utp || {}) }
+          },
+          projection: { ...DEFAULT_STATE.projection, ...(parsed.projection || {}) }
+        };
+      } catch (err) {
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+    }
+
+    // Primary save function: always writes localStorage, then triggers Firestore sync if signed in
+    function saveState(toastText = null) {
+      try {
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.error('localStorage save error:', err);
+      }
+      if (typeof window.cloudSaveState === 'function') {
+        window.cloudSaveState(state);
+      }
+      if (toastText) showToast(toastText);
+    }
+
+    // Called automatically by the Firebase module script when remote Firestore updates arrive
+    window.loadAndRenderFromStorage = function(incomingState) {
+      if (!incomingState || typeof incomingState !== 'object') return;
+      state = {
+        ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
+        ...incomingState,
+        budgets: {
+          intern: { ...DEFAULT_STATE.budgets.intern, ...(incomingState.budgets?.intern || {}) },
+          utp: { ...DEFAULT_STATE.budgets.utp, ...(incomingState.budgets?.utp || {}) }
+        },
+        projection: { ...DEFAULT_STATE.projection, ...(incomingState.projection || {}) }
+      };
+      try {
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {}
+      renderAll();
+    };
+
+    function fmtRM(num, decimals = 2) {
+      const n = Number(num) || 0;
+      return 'RM ' + n.toLocaleString('en-MY', {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      });
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }, 2400);
+    }
+
+    function toggleTheme() {
+      document.documentElement.classList.toggle('dark');
+      localStorage.setItem('hazeeq_fin_theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+      updateProjection();
+      renderAllocation();
+    }
+
+    // =====================================================================
+    // DEBT & WAR-CHEST LOGIC
+    // =====================================================================
+    function fillRemainingDebt() {
+      const rem = Math.max(0, state.debtInitial - state.debtPaid);
+      document.getElementById('debt-pay-amount').value = rem.toFixed(2);
+    }
+
+    function handleDebtPayment(e) {
+      e.preventDefault();
+      const input = document.getElementById('debt-pay-amount');
+      const amt = parseFloat(input.value);
+      if (!amt || amt <= 0) return;
+
+      const rem = Math.max(0, state.debtInitial - state.debtPaid);
+      const applied = Math.min(amt, rem);
+      state.debtPaid = Number((state.debtPaid + applied).toFixed(2));
+      input.value = '';
+      saveState(`Paid ${fmtRM(applied)} toward SPayLater`);
+      renderAll();
+    }
+
+    function updateInitialDebt(val) {
+      const n = Math.max(0, parseFloat(val) || 0);
+      state.debtInitial = Number(n.toFixed(2));
+      if (state.debtPaid > state.debtInitial) state.debtPaid = state.debtInitial;
+      saveState(`Updated SPayLater baseline to ${fmtRM(state.debtInitial)}`);
+      renderAll();
+    }
+
+    function adjustWarChest(id, deltaOrExact, isExact = false) {
+      const b = state.warChest.find(item => item.id === id);
+      if (!b) return;
+      if (isExact) {
+        b.current = Math.max(0, parseFloat(deltaOrExact) || 0);
+      } else {
+        b.current = Math.max(0, b.current + deltaOrExact);
+      }
+      saveState(`Updated ${b.label}`);
+      renderWarChest();
+      renderKPIs();
+    }
+
+    function renderDebt() {
+      const rem = Math.max(0, state.debtInitial - state.debtPaid);
+      const pct = state.debtInitial > 0 ? Math.min(100, (state.debtPaid / state.debtInitial) * 100) : 100;
+
+      document.getElementById('debt-initial-display').textContent = fmtRM(state.debtInitial);
+      document.getElementById('debt-initial-input').value = state.debtInitial.toFixed(2);
+      document.getElementById('debt-pct-display').textContent = pct.toFixed(0) + '%';
+      document.getElementById('debt-progress-bar').style.width = pct + '%';
+      document.getElementById('debt-paid-display').textContent = fmtRM(state.debtPaid);
+      document.getElementById('debt-rem-display').textContent = fmtRM(rem);
+      document.getElementById('kpi-debt-val').textContent = fmtRM(rem);
+
+      const badge = document.getElementById('kpi-debt-badge');
+      if (rem <= 0.005) {
+        badge.textContent = 'Cleared ✓';
+        badge.className = 'rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400';
+      } else {
+        badge.textContent = 'Payoff First';
+        badge.className = 'rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-semibold text-amber-600 dark:text-amber-400';
+      }
+    }
+
+    function renderWarChest() {
+      const container = document.getElementById('warchest-list');
+      container.innerHTML = state.warChest.map(b => {
+        const pct = b.target > 0 ? Math.min(100, (b.current / b.target) * 100) : 0;
+        return `
+          <div class="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-950/60">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="text-xs font-bold text-slate-800 dark:text-slate-200">${b.label}</div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400">${b.hint}</div>
+              </div>
+              <div class="flex items-center gap-1.5 font-mono text-xs">
+                <button type="button" onclick="adjustWarChest('${b.id}', -100)" class="rounded-lg border border-slate-300 bg-white px-2 py-1 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900">-100</button>
+                <input type="number" step="10" min="0" value="${b.current}" onchange="adjustWarChest('${b.id}', this.value, true)" class="w-20 rounded-lg border border-slate-300 bg-white px-2 py-1 text-right font-bold dark:border-slate-700 dark:bg-slate-900" />
+                <span class="text-slate-400">/ ${b.target}</span>
+                <button type="button" onclick="adjustWarChest('${b.id}', 100)" class="rounded-lg bg-sky-600 px-2 py-1 font-semibold text-white hover:bg-sky-500">+100</button>
+              </div>
+            </div>
+            <div class="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+              <div class="h-full rounded-full bg-gradient-to-r from-sky-500 to-emerald-500 transition-all duration-300" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =====================================================================
+    // MONTHLY BUDGET & TRANSACTION LEDGER
+    // =====================================================================
+    function setBudgetPhase(phase) {
+      state.budgetPhase = phase;
+      const btnIntern = document.getElementById('btn-phase-intern');
+      const btnUtp = document.getElementById('btn-phase-utp');
+      if (phase === 'intern') {
+        btnIntern.className = 'rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm';
+        btnUtp.className = 'rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white';
+      } else {
+        btnUtp.className = 'rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm';
+        btnIntern.className = 'rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white';
+      }
+      saveState();
+      renderBudgetAndTx();
+    }
+
+    function updateBudgetSlider(key, val) {
+      const cfg = state.budgets[state.budgetPhase];
+      const item = cfg.items.find(i => i.key === key);
+      if (!item) return;
+      item.value = parseFloat(val) || 0;
+      saveState();
+      renderBudgetAndTx();
+    }
+
+    function handleAddTx(e) {
+      e.preventDefault();
+      const date = document.getElementById('tx-date').value || new Date().toISOString().split('T')[0];
+      const type = document.getElementById('tx-type').value;
+      const amount = parseFloat(document.getElementById('tx-amount').value);
+      const note = document.getElementById('tx-note').value.trim();
+      if (!amount || amount <= 0 || !note) return;
+
+      state.transactions.unshift({
+        id: 'tx_' + Date.now(),
+        date,
+        type,
+        amount: Number(amount.toFixed(2)),
+        note
+      });
+
+      document.getElementById('tx-amount').value = '';
+      document.getElementById('tx-note').value = '';
+      saveState('Transaction saved');
+      renderBudgetAndTx();
+    }
+
+    function deleteTx(id) {
+      state.transactions = state.transactions.filter(t => t.id !== id);
+      saveState('Entry removed');
+      renderBudgetAndTx();
+    }
+
+    function renderBudgetAndTx() {
+      const phase = state.budgetPhase;
+      const cfg = state.budgets[phase];
+      const plannedSum = cfg.items.reduce((s, i) => s + i.value, 0);
+      const surplus = cfg.inflow - plannedSum;
+
+      document.getElementById('budget-phase-desc').textContent = phase === 'intern'
+        ? 'Gutor Internship Phase: RM 1,800/mo inflow (RM 800 scholar + RM 1,000 intern)'
+        : 'Final-Year UTP Phase: RM 800/mo scholar allowance • Keep expenses under RM 600/mo';
+
+      document.getElementById('budget-inflow-val').textContent = fmtRM(cfg.inflow, 0);
+      document.getElementById('budget-planned-val').textContent = fmtRM(plannedSum, 0);
+      document.getElementById('budget-surplus-val').textContent = (surplus >= 0 ? '+' : '') + fmtRM(surplus, 0);
+
+      const loggedExpenses = state.transactions
+        .filter(t => t.type === 'expense')
+        .reduce((s, t) => s + t.amount, 0);
+      document.getElementById('budget-logged-val').textContent = fmtRM(loggedExpenses);
+
+      const warnEl = document.getElementById('utp-cap-warning');
+      warnEl.classList.toggle('hidden', !(phase === 'utp' && plannedSum > 600));
+
+      document.getElementById('budget-sliders-container').innerHTML = cfg.items.map(i => `
+        <div>
+          <div class="flex justify-between text-xs font-medium">
+            <span class="text-slate-700 dark:text-slate-300">${i.label}</span>
+            <span class="font-mono font-bold text-emerald-600 dark:text-emerald-400">${fmtRM(i.value, 0)}</span>
+          </div>
+          <input type="range" min="${i.min}" max="${i.max}" step="${i.step}" value="${i.value}" oninput="updateBudgetSlider('${i.key}', this.value)" class="mt-1.5 w-full" />
+        </div>
+      `).join('');
+
+      document.getElementById('tx-total-count').textContent = state.transactions.length;
+      const txList = document.getElementById('tx-list-container');
+      if (state.transactions.length === 0) {
+        txList.innerHTML = '<div class="p-4 text-center text-xs text-slate-400">No entries logged yet.</div>';
+      } else {
+        txList.innerHTML = state.transactions.map(t => {
+          const isPos = t.type === 'income' || t.type === 'savings';
+          const badge = t.type === 'income'
+            ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+            : t.type === 'savings'
+              ? 'bg-sky-500/15 text-sky-600 dark:text-sky-400'
+              : 'bg-rose-500/15 text-rose-600 dark:text-rose-400';
+          return `
+            <div class="flex items-center justify-between gap-2 px-4 py-2.5 text-xs hover:bg-slate-50 dark:hover:bg-slate-950/60">
+              <div class="min-w-0 flex-1">
+                <div class="truncate font-medium text-slate-800 dark:text-slate-200">${t.note}</div>
+                <div class="flex items-center gap-2 text-[11px] text-slate-400">
+                  <span>${t.date}</span>
+                  <span class="rounded px-1.5 py-0.2 font-semibold ${badge}">${t.type}</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="font-mono font-bold ${isPos ? 'text-emerald-500' : 'text-rose-500'}">${isPos ? '+' : '-'}${fmtRM(t.amount)}</span>
+                <button type="button" onclick="deleteTx('${t.id}')" class="rounded px-1.5 py-0.5 text-slate-400 hover:bg-rose-500/10 hover:text-rose-500">×</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    // =====================================================================
+    // 20-MONTH & 5-YEAR PROJECTION SIMULATOR
+    // =====================================================================
+    function setHorizon(months) {
+      state.projection.horizon = months;
+      const b20 = document.getElementById('btn-horizon-20');
+      const b80 = document.getElementById('btn-horizon-80');
+      if (months === 20) {
+        b20.className = 'rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white';
+        b80.className = 'rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-400';
+      } else {
+        b80.className = 'rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white';
+        b20.className = 'rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-400';
+      }
+      saveState();
+      updateProjection();
+    }
+
+    function simulateSeries(maxMonths) {
+      const p = state.projection;
+      const r = (p.annualReturn / 100) / 12;
+      const labels = [];
+      const comp = [];
+      const prin = [];
+
+      let bal = 0;
+      let cash = 0;
+      const debtOffset = Math.max(0, state.debtInitial - state.debtPaid);
+
+      for (let m = 0; m <= maxMonths; m++) {
+        const dt = new Date(2027, m, 1);
+        labels.push(dt.toLocaleDateString('en-US', { month: 'short', year: '2-digit' }));
+
+        if (m === 0) {
+          comp.push(0);
+          prin.push(0);
+          continue;
+        }
+
+        let contrib = 0;
+        if (m === 1) {
+          contrib = Math.max(0, p.internMonthly - debtOffset);
+        } else if (m >= 2 && m <= 7) {
+          contrib = p.internMonthly;
+        } else if (m >= 8 && m <= 20) {
+          contrib = p.utpMonthly;
+        } else {
+          contrib = p.gradMonthly;
+        }
+
+        bal = bal * (1 + r) + contrib;
+        cash += contrib;
+        comp.push(Number(bal.toFixed(2)));
+        prin.push(Number(cash.toFixed(2)));
+      }
+
+      return { labels, comp, prin };
+    }
+
+    function updateProjection() {
+      state.projection.internMonthly = parseFloat(document.getElementById('sim-intern').value);
+      state.projection.utpMonthly = parseFloat(document.getElementById('sim-utp').value);
+      state.projection.gradMonthly = parseFloat(document.getElementById('sim-grad').value);
+      state.projection.annualReturn = parseFloat(document.getElementById('sim-rate').value);
+
+      document.getElementById('lbl-sim-intern').textContent = fmtRM(state.projection.internMonthly, 0);
+      document.getElementById('lbl-sim-utp').textContent = fmtRM(state.projection.utpMonthly, 0);
+      document.getElementById('lbl-sim-grad').textContent = fmtRM(state.projection.gradMonthly, 0);
+      document.getElementById('lbl-sim-rate').textContent = state.projection.annualReturn.toFixed(1) + '%';
+
+      saveState();
+
+      const full = simulateSeries(80);
+      document.getElementById('proj-aug28-val').textContent = fmtRM(full.comp[20], 0);
+      document.getElementById('proj-aug33-val').textContent = fmtRM(full.comp[80], 0);
+
+      const h = state.projection.horizon;
+      const isDark = document.documentElement.classList.contains('dark');
+      const gridColor = isDark ? 'rgba(148, 163, 184, 0.12)' : 'rgba(15, 23, 42, 0.08)';
+      const tickColor = isDark ? '#94a3b8' : '#475569';
+
+      const ctx = document.getElementById('projectionCanvas').getContext('2d');
+      if (projectionChart) projectionChart.destroy();
+
+      projectionChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: full.labels.slice(0, h + 1),
+          datasets: [
+            {
+              label: `Compounded Value (${state.projection.annualReturn.toFixed(1)}% p.a.)`,
+              data: full.comp.slice(0, h + 1),
+              borderColor: '#10b981',
+              backgroundColor: 'rgba(16, 185, 129, 0.14)',
+              borderWidth: 2.5,
+              fill: true,
+              tension: 0.25,
+              pointRadius: h === 20 ? 3 : 0
+            },
+            {
+              label: 'Principal Contributed (0% Return)',
+              data: full.prin.slice(0, h + 1),
+              borderColor: '#38bdf8',
+              borderDash: [5, 5],
+              borderWidth: 2,
+              fill: false,
+              tension: 0.2,
+              pointRadius: 0
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { labels: { color: tickColor, font: { size: 11 } } },
+            tooltip: {
+              callbacks: {
+                label: (c) => `${c.dataset.label}: ${fmtRM(c.parsed.y, 0)}`
+              }
+            }
+          },
+          scales: {
+            x: { grid: { color: gridColor }, ticks: { color: tickColor, maxTicksLimit: 10, font: { size: 11 } } },
+            y: {
+              grid: { color: gridColor },
+              ticks: {
+                color: tickColor,
+                font: { family: 'JetBrains Mono', size: 11 },
+                callback: (v) => 'RM ' + (v >= 1000 ? (v / 1000).toFixed(0) + 'k' : v)
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // =====================================================================
+    // SHARIAH ALLOCATION BREAKDOWN
+    // =====================================================================
+    function setAllocationMode(mode) {
+      state.allocationMode = mode;
+      const bStu = document.getElementById('btn-mix-student');
+      const bGrad = document.getElementById('btn-mix-grad');
+      if (mode === 'grad') {
+        bGrad.className = 'rounded-lg bg-emerald-600 px-2.5 py-1.5 text-xs font-semibold text-white';
+        bStu.className = 'rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-400';
+      } else {
+        bStu.className = 'rounded-lg bg-emerald-600 px-2.5 py-1.5 text-xs font-semibold text-white';
+        bGrad.className = 'rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-400';
+      }
+      saveState();
+      renderAllocation();
+    }
+
+    function renderAllocation() {
+      const isGrad = state.allocationMode === 'grad';
+      const buckets = isGrad
+        ? [
+            { name: 'Webull Shariah ETFs (SPUS / SPWO)', pct: 50, color: '#10b981', note: 'Long-term USD Shariah equity compounding' },
+            { name: 'ASB (Capital-Protected Core)', pct: 35, color: '#38bdf8', note: 'Fixed RM 1.00/unit MYR anchor' },
+            { name: 'Gold (Bursa Gold Dinar / MIGA-i)', pct: 15, color: '#f59e0b', note: 'Portfolio diversifier & inflation hedge' }
+          ]
+        : [
+            { name: 'Webull Shariah ETFs (SPUS / SPWO)', pct: 70, color: '#10b981', note: 'US & ex-US Shariah equity growth' },
+            { name: 'Gold (Bursa Gold Dinar / MIGA-i)', pct: 30, color: '#f59e0b', note: 'Inflation & MYR currency hedge' }
+          ];
+
+      document.getElementById('allocation-cards').innerHTML = buckets.map(b => `
+        <div class="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3 dark:border-slate-800 dark:bg-slate-950/60">
+          <div class="flex items-center justify-between font-semibold">
+            <span class="flex items-center gap-2"><span class="h-2.5 w-2.5 rounded-full" style="background:${b.color}"></span>${b.name}</span>
+            <span class="font-mono">${b.pct}%</span>
+          </div>
+          <div class="mt-0.5 text-[11px] text-slate-500">${b.note}</div>
+        </div>
+      `).join('');
+
+      const ctx = document.getElementById('allocationCanvas').getContext('2d');
+      if (allocationChart) allocationChart.destroy();
+      allocationChart = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: buckets.map(b => b.name),
+          datasets: [{
+            data: buckets.map(b => b.pct),
+            backgroundColor: buckets.map(b => b.color),
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '66%',
+          plugins: { legend: { display: false } }
+        }
+      });
+    }
+
+    function renderKPIs() {
+      const moveBucket = state.warChest.find(b => b.id === 'utp_move');
+      const moveCur = moveBucket ? moveBucket.current : 0;
+      const moveTgt = moveBucket ? moveBucket.target : 750;
+      document.getElementById('kpi-transition-val').textContent = `${fmtRM(moveCur, 0)} / ${fmtRM(moveTgt, 0)}`;
+
+      const deployableTotal = state.warChest
+        .filter(b => b.id !== 'utp_move')
+        .reduce((s, b) => s + b.current, 0);
+      document.getElementById('kpi-warchest-val').textContent = fmtRM(deployableTotal);
+    }
+
+    // =====================================================================
+    // JSON EXPORT, IMPORT & MODAL RESET
+    // =====================================================================
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `hazeeq_financial_command_${new Date().toISOString().split('T')[0]}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Exported JSON backup');
+    }
+
+    function importJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          window.loadAndRenderFromStorage(parsed);
+          saveState('Imported JSON & synced');
+        } catch (err) {
+          showToast('Invalid JSON backup file');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    function openResetModal() {
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    document.getElementById('confirm-cancel').onclick = () => {
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    };
+
+    document.getElementById('confirm-ok').onclick = () => {
+      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      saveState('Restored default baseline');
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      renderAll();
+    };
+
+    function syncProjectionInputs() {
+      document.getElementById('sim-intern').value = state.projection.internMonthly;
+      document.getElementById('sim-utp').value = state.projection.utpMonthly;
+      document.getElementById('sim-grad').value = state.projection.gradMonthly;
+      document.getElementById('sim-rate').value = state.projection.annualReturn;
+    }
+
+    function renderAll() {
+      renderDebt();
+      renderWarChest();
+      renderBudgetAndTx();
+      syncProjectionInputs();
+      setHorizon(state.projection.horizon);
+      setAllocationMode(state.allocationMode);
+      renderKPIs();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const savedTheme = localStorage.getItem('hazeeq_fin_theme');
+      if (savedTheme === 'light') {
+        document.documentElement.classList.remove('dark');
+      }
+      document.getElementById('tx-date').value = new Date().toISOString().split('T')[0];
+      renderAll();
+    });
+  </script>
+
+  <!-- ===================================================================== -->
+  <!-- FIREBASE JS SDK v13.4.0 MODULAR ESM CLOUD SYNC BRIDGE                 -->
+  <!-- Connected to project: fintrack-db4a6                                  -->
+  <!-- Firestore document path: users/{uid}/trackers/financial_center        -->
+  <!-- ===================================================================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      onSnapshot,
+      enableNetwork,
+      disableNetwork
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+    // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+    const firebaseConfig = {
+      apiKey: "AIzaSyD2m8-LkcTDfigsDUBLLMjg6kpQzg96P2w",
+      authDomain: "fintrack-db4a6.firebaseapp.com",
+      projectId: "fintrack-db4a6",
+      storageBucket: "fintrack-db4a6.firebasestorage.app",
+      messagingSenderId: "1091926145392",
+      appId: "1:1091926145392:web:b2be9bbd7722b129d8f7b5",
+      measurementId: "G-20KCC0JL75"
+    };
+
+    const FIRESTORE_DOC_ID = "financial_center";
+    const isConfigConfigured = Boolean(firebaseConfig.apiKey && firebaseConfig.projectId);
+
+    const badgeEl = document.getElementById("sync-status-badge");
+    const dotEl = document.getElementById("sync-dot");
+    const textEl = document.getElementById("sync-status-text");
+    const signedOutEl = document.getElementById("auth-signed-out");
+    const signedInEl = document.getElementById("auth-signed-in");
+    const userEmailEl = document.getElementById("auth-user-email");
+
+    function setSyncStatus(mode, label) {
+      textEl.textContent = label;
+      const styles = {
+        local: ["bg-slate-500/15 text-slate-600 dark:text-slate-300", "bg-slate-400"],
+        connecting: ["bg-amber-500/15 text-amber-600 dark:text-amber-400", "bg-amber-400 animate-pulse"],
+        synced: ["bg-emerald-500/15 text-emerald-600 dark:text-emerald-400", "bg-emerald-500"],
+        offline: ["bg-rose-500/15 text-rose-600 dark:text-rose-400", "bg-rose-500"]
+      };
+      const [badgeCls, dotCls] = styles[mode] || styles.local;
+      badgeEl.className = `inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono text-[11px] font-semibold ${badgeCls}`;
+      dotEl.className = `h-2 w-2 rounded-full ${dotCls}`;
+    }
+
+    if (!isConfigConfigured) {
+      setSyncStatus("local", "Local Only");
+    } else {
+      const app = initializeApp(firebaseConfig);
+      const auth = getAuth(app);
+      const db = getFirestore(app);
+
+      let activeUser = null;
+      let unsubDoc = null;
+      let applyingRemote = false;
+
+      window.addEventListener("online", () => {
+        if (activeUser) enableNetwork(db).catch(() => {});
+      });
+      window.addEventListener("offline", () => {
+        if (activeUser) {
+          setSyncStatus("offline", "Offline");
+          disableNetwork(db).catch(() => {});
+        }
+      });
+
+      window.cloudSaveState = async function(latestState) {
+        if (!activeUser || applyingRemote) return;
+        if (!navigator.onLine) {
+          setSyncStatus("offline", "Offline");
+          return;
+        }
+        try {
+          setSyncStatus("connecting", "Connecting");
+          const ref = doc(db, "users", activeUser.uid, "trackers", FIRESTORE_DOC_ID);
+          await setDoc(ref, {
+            state: latestState,
+            updatedAt: Date.now()
+          });
+          setSyncStatus("synced", "Synced");
+        } catch (err) {
+          console.error("Firestore write error:", err);
+          setSyncStatus("offline", "Offline");
+        }
+      };
+
+      document.getElementById("btn-signin").addEventListener("click", async () => {
+        const email = document.getElementById("auth-email").value.trim();
+        const pass = document.getElementById("auth-password").value;
+        if (!email || !pass) {
+          showToast("Enter email and password");
+          return;
+        }
+        try {
+          setSyncStatus("connecting", "Connecting");
+          await signInWithEmailAndPassword(auth, email, pass);
+          document.getElementById("auth-password").value = "";
+          showToast("Signed in & syncing with Firestore");
+        } catch (err) {
+          setSyncStatus("local", "Local Only");
+          showToast("Sign-in failed: check credentials");
+        }
+      });
+
+      document.getElementById("btn-signout").addEventListener("click", async () => {
+        try {
+          await signOut(auth);
+          showToast("Signed out — using Local Only mode");
+        } catch (err) {
+          showToast("Error signing out");
+        }
+      });
+
+      onAuthStateChanged(auth, (user) => {
+        activeUser = user;
+        if (unsubDoc) {
+          unsubDoc();
+          unsubDoc = null;
+        }
+
+        if (!user) {
+          signedOutEl.classList.remove("hidden");
+          signedOutEl.classList.add("flex");
+          signedInEl.classList.add("hidden");
+          signedInEl.classList.remove("flex");
+          setSyncStatus("local", "Local Only");
+          return;
+        }
+
+        signedOutEl.classList.add("hidden");
+        signedOutEl.classList.remove("flex");
+        signedInEl.classList.remove("hidden");
+        signedInEl.classList.add("flex");
+        userEmailEl.textContent = user.email || user.uid;
+        setSyncStatus("connecting", "Connecting");
+
+        const ref = doc(db, "users", user.uid, "trackers", FIRESTORE_DOC_ID);
+        unsubDoc = onSnapshot(ref, (snap) => {
+          if (!snap.exists()) {
+            // Seed Firestore on first sign-in with current local state
+            window.cloudSaveState(JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY) || "{}"));
+            setSyncStatus("synced", "Synced");
+            return;
+          }
+          const data = snap.data();
+          if (data && data.state) {
+            applyingRemote = true;
+            window.loadAndRenderFromStorage(data.state);
+            applyingRemote = false;
+          }
+          setSyncStatus(navigator.onLine ? "synced" : "offline", navigator.onLine ? "Synced" : "Offline");
+        }, (err) => {
+          console.error("Firestore listener error:", err);
+          setSyncStatus("offline", "Offline");
+        });
+      });
+    }
+  </script>
+</body>
+</html>
