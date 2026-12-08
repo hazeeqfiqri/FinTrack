@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hazeeq's 2026–2028 Upskilling & Remote Venture Tracker</title>
+  <style>
+    :root {
+      --bg: #0b101b;
+      --surface: #121a2b;
+      --surface-2: #18233a;
+      --border: #253454;
+      --text: #e6edf8;
+      --muted: #93a4c3;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --purple: #a78bfa;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 20px;
+    }
+    .app { max-width: 1180px; margin: 0 auto; }
+    header.top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      margin-bottom: 18px;
+    }
+    header.top h1 { font-size: 1.25rem; font-weight: 700; }
+    header.top p { color: var(--muted); font-size: 0.88rem; margin-top: 2px; }
+    .sync-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+    }
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+    .badge.ok { color: var(--accent-2); border-color: rgba(34,197,94,.4); }
+    .badge.warn { color: var(--warn); border-color: rgba(245,158,11,.4); }
+    .badge.off { color: var(--muted); }
+    input, select, textarea {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 0.85rem;
+      font-family: inherit;
+    }
+    button {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .15s, border-color .15s;
+    }
+    button:hover { background: #20304f; border-color: var(--accent); }
+    button.primary { background: var(--accent); color: #061322; border-color: var(--accent); }
+    button.primary:hover { filter: brightness(1.08); }
+    button.danger { border-color: rgba(239,68,68,.45); color: #fca5a5; }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 18px;
+    }
+    .kpi .label { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: .04em; }
+    .kpi .val { font-size: 1.5rem; font-weight: 700; margin: 4px 0; }
+    .kpi .sub { color: var(--muted); font-size: 0.82rem; }
+    .bar-track {
+      height: 8px;
+      background: var(--bg);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .bar-fill { height: 100%; background: var(--accent); transition: width .25s ease; }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #061322;
+      border-color: var(--accent);
+    }
+    .panel {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    .panel.active { display: block; }
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .section-head h2 { font-size: 1.05rem; }
+    .week-block { margin-bottom: 20px; }
+    .week-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 8px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--border);
+    }
+    .task-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid transparent;
+      margin-bottom: 8px;
+    }
+    .task-item label { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; flex: 1; }
+    .task-item input[type="checkbox"] { margin-top: 4px; width: 16px; height: 16px; accent-color: var(--accent-2); }
+    .done-text { text-decoration: line-through; color: var(--muted); }
+    .tag {
+      display: inline-block;
+      font-size: 0.74rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--bg);
+      color: var(--accent);
+      border: 1px solid var(--border);
+      margin-left: 6px;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+      background: var(--surface-2);
+      padding: 14px;
+      border-radius: 10px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; }
+    .snippet-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .snippet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    pre {
+      background: var(--bg);
+      padding: 12px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.8rem;
+      color: #cbd5e1;
+    }
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.7);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      max-width: 620px;
+      width: 100%;
+      padding: 20px;
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div>
+      <h1>2026–2028 Upskilling & Remote Venture Tracker</h1>
+      <p>Gutor Tendering Prep (Jan–Aug 2027) &amp; Low-Commitment Remote Income (4–6 hrs/wk cap)</p>
+    </div>
+    <div class="sync-bar">
+      <span id="sync-status" class="badge off">Offline (Local)</span>
+      <input id="auth-email" type="email" placeholder="Firebase Email" />
+      <input id="auth-pass" type="password" placeholder="Password" />
+      <button id="btn-login" type="button" class="primary">Sync Login</button>
+      <button id="btn-logout" type="button" style="display:none;">Sign Out</button>
+      <button id="btn-export" type="button">Export JSON</button>
+      <button id="btn-import-trigger" type="button">Import JSON</button>
+      <input id="import-file" type="file" accept="application/json" style="display:none;" />
+      <button id="btn-guide" type="button">Sync Setup</button>
+    </div>
+  </header>
+
+  <section class="kpis">
+    <div class="kpi">
+      <div class="label">3-Week Sprint Progress</div>
+      <div id="kpi-sprint" class="val">0 / 12</div>
+      <div id="kpi-sprint-sub" class="sub">0% milestones complete</div>
+      <div class="bar-track"><div id="bar-sprint" class="bar-fill" style="width:0%"></div></div>
+    </div>
+    <div class="kpi">
+      <div class="label">Last 7 Days Study / Prep</div>
+      <div id="kpi-hours" class="val">0.0h / 6.0h</div>
+      <div id="kpi-hours-sub" class="sub">Target cadence: 4–6 hrs/week</div>
+      <div class="bar-track"><div id="bar-hours" class="bar-fill" style="width:0%"></div></div>
+    </div>
+    <div class="kpi">
+      <div class="label">Portfolio Deliverables</div>
+      <div id="kpi-portfolio" class="val">0 / 3 Ready</div>
+      <div class="sub">Anonymized samples for remote pitches</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Remote Pipeline Est.</div>
+      <div id="kpi-pipeline" class="val">RM 0 / mo</div>
+      <div id="kpi-leads-count" class="sub">0 active leads/retainers</div>
+    </div>
+  </section>
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="sprint" type="button">1. 3-Week Sprint</button>
+    <button class="tab-btn" data-tab="hours" type="button">2. Study Log &amp; Cap</button>
+    <button class="tab-btn" data-tab="pipeline" type="button">3. Portfolio &amp; Gigs</button>
+    <button class="tab-btn" data-tab="vault" type="button">4. DAX &amp; Python Vault</button>
+  </nav>
+
+  <!-- TAB 1: SPRINT -->
+  <section id="tab-sprint" class="panel active">
+    <div class="section-head">
+      <h2>3-Week Power BI DAX &amp; Python Automation Sprint</h2>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <select id="filter-track">
+          <option value="ALL">All Tracks</option>
+          <option value="Python Automation">Python Automation</option>
+          <option value="Power BI DAX">Power BI DAX</option>
+          <option value="Technical & Script Copywriting">Technical &amp; Script Copywriting</option>
+          <option value="DaVinci Resolve Short-Form">DaVinci Resolve Short-Form</option>
+        </select>
+      </div>
+    </div>
+    <div id="sprint-list"></div>
+    <form id="add-task-form" class="form-grid">
+      <input id="task-title" type="text" placeholder="Add custom milestone or remote prep task..." required />
+      <select id="task-week">
+        <option value="Week 1: Python Excel & PDF Parsing">Week 1: Python Excel &amp; PDF Parsing</option>
+        <option value="Week 2: Power BI Modeling & DAX">Week 2: Power BI Modeling &amp; DAX</option>
+        <option value="Week 3: Pipeline & Remote Packaging">Week 3: Pipeline &amp; Remote Packaging</option>
+      </select>
+      <select id="task-track">
+        <option value="Python Automation">Python Automation</option>
+        <option value="Power BI DAX">Power BI DAX</option>
+        <option value="Technical & Script Copywriting">Technical &amp; Script Copywriting</option>
+        <option value="DaVinci Resolve Short-Form">DaVinci Resolve Short-Form</option>
+      </select>
+      <button type="submit" class="primary">+ Add Milestone</button>
+    </form>
+  </section>
+
+  <!-- TAB 2: STUDY LOG -->
+  <section id="tab-hours" class="panel">
+    <div class="section-head">
+      <h2>Study &amp; Remote Prep Session Log</h2>
+      <span id="hours-status-pill" class="badge ok">Within 4–6 hr/wk cap</span>
+    </div>
+    <form id="log-hours-form" class="form-grid">
+      <input id="log-date" type="date" required />
+      <select id="log-track">
+        <option value="Python Automation">Python Automation</option>
+        <option value="Power BI DAX">Power BI DAX</option>
+        <option value="Technical & Script Copywriting">Technical &amp; Script Copywriting</option>
+        <option value="DaVinci Resolve Short-Form">DaVinci Resolve Short-Form</option>
+      </select>
+      <input id="log-hours" type="number" step="0.25" min="0.25" max="12" placeholder="Hours (e.g. 1.5)" required />
+      <input id="log-note" type="text" placeholder="What did you build or practice?" required />
+      <button type="submit" class="primary">Log Session</button>
+    </form>
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Track</th>
+          <th>Hours</th>
+          <th>Notes</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="hours-tbody"></tbody>
+    </table>
+  </section>
+
+  <!-- TAB 3: PORTFOLIO & REMOTE PIPELINE -->
+  <section id="tab-pipeline" class="panel">
+    <div class="section-head">
+      <h2>Anonymized Portfolio Samples</h2>
+    </div>
+    <form id="add-portfolio-form" class="form-grid">
+      <input id="port-title" type="text" placeholder="Sample title (e.g. Synthetic UPS BOM Comparison)" required />
+      <select id="port-track">
+        <option value="Python Automation">Python Automation</option>
+        <option value="Power BI DAX">Power BI DAX</option>
+        <option value="Technical & Script Copywriting">Technical &amp; Script Copywriting</option>
+        <option value="DaVinci Resolve Short-Form">DaVinci Resolve Short-Form</option>
+      </select>
+      <select id="port-status">
+        <option value="Planned">Planned</option>
+        <option value="In Progress">In Progress</option>
+        <option value="Ready">Ready</option>
+      </select>
+      <input id="port-link" type="text" placeholder="Drive / Notion / GitHub link (optional)" />
+      <button type="submit" class="primary">+ Add Sample</button>
+    </form>
+    <table style="margin-bottom:24px;">
+      <thead>
+        <tr>
+          <th>Deliverable</th>
+          <th>Track</th>
+          <th>Status</th>
+          <th>Link</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="portfolio-tbody"></tbody>
+    </table>
+
+    <div class="section-head">
+      <h2>Remote Leads &amp; Retainer Pipeline</h2>
+    </div>
+    <form id="add-lead-form" class="form-grid">
+      <input id="lead-client" type="text" placeholder="Client / Lead name" required />
+      <select id="lead-channel">
+        <option value="Upwork">Upwork</option>
+        <option value="Fiverr">Fiverr</option>
+        <option value="LinkedIn">LinkedIn</option>
+        <option value="Direct">Direct</option>
+      </select>
+      <input id="lead-rate" type="number" min="0" step="10" placeholder="Est. RM / mo" required />
+      <select id="lead-stage">
+        <option value="Pitching">Pitching</option>
+        <option value="Trial">Trial</option>
+        <option value="Active Retainer">Active Retainer</option>
+        <option value="Completed">Completed</option>
+      </select>
+      <button type="submit" class="primary">+ Add Lead</button>
+    </form>
+    <table>
+      <thead>
+        <tr>
+          <th>Client</th>
+          <th>Channel</th>
+          <th>Est. Value</th>
+          <th>Stage</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="leads-tbody"></tbody>
+    </table>
+  </section>
+
+  <!-- TAB 4: QUICK-COPY VAULT -->
+  <section id="tab-vault" class="panel">
+    <div class="section-head">
+      <h2>Quick-Copy Reference Snippets</h2>
+    </div>
+    <div class="snippet-card">
+      <div class="snippet-head">
+        <strong>DAX: FX-Adjusted Cost &amp; Lowest-Bid Benchmark</strong>
+        <button type="button" data-copy="snip-dax">Copy</button>
+      </div>
+      <pre id="snip-dax">FX Adjusted Cost (MYR) =
+SUMX(
+    TenderBOM,
+    VAR LineBaseCost = TenderBOM[Quantity] * TenderBOM[UnitCost]
+    VAR AppliedFX = IF(TenderBOM[Currency] = "USD", 'FX Rate USD_MYR'[FX Rate USD_MYR Value], 1)
+    RETURN LineBaseCost * AppliedFX
+)
+
+% Above Lowest Bid =
+VAR LowestBid = CALCULATE(MINX(VALUES(DimVendor[VendorName]), [FX Adjusted Cost (MYR)]), ALL(DimVendor))
+RETURN DIVIDE([FX Adjusted Cost (MYR)] - LowestBid, LowestBid, 0)</pre>
+    </div>
+
+    <div class="snippet-card">
+      <div class="snippet-head">
+        <strong>Python: Multi-Sheet Excel Tender Merger (pandas + openpyxl)</strong>
+        <button type="button" data-copy="snip-py">Copy</button>
+      </div>
+      <pre id="snip-py">import glob
+import pandas as pd
+
+files = glob.glob("vendor_quotes/*.xlsx")
+frames = []
+for f in files:
+    df = pd.read_excel(f)
+    df["source_file"] = f
+    frames.append(df)
+
+merged = pd.concat(frames, ignore_index=True)
+merged["line_total"] = merged["qty"] * merged["unit_price"]
+merged.to_excel("merged_tender_quotes.xlsx", index=False)</pre>
+    </div>
+
+    <div class="snippet-card">
+      <div class="snippet-head">
+        <strong>Remote Pitch Template (Async / Weekend Cadence)</strong>
+        <button type="button" data-copy="snip-pitch">Copy</button>
+      </div>
+      <pre id="snip-pitch">Hi [Name] — I'm an Electrical &amp; Electronic Engineering undergrad building automated Excel/PDF pricing sheets, Power BI cost dashboards, and crisp technical/script copy. I can deliver a clean sample/trial batch with clear turnaround windows and zero hand-holding. Open to a quick 1-task test this week?</pre>
+    </div>
+  </section>
+</div>
+
+<!-- SETUP MODAL -->
+<div id="guide-modal" class="modal-backdrop">
+  <div class="modal">
+    <div class="section-head">
+      <h2>Firebase Firestore &amp; GitHub Pages Setup</h2>
+      <button id="btn-close-guide" type="button">Close</button>
+    </div>
+    <p style="font-size:0.88rem;color:var(--muted);margin-bottom:10px;">
+      This tracker uses document ID <code>upskilling_tracker</code> under <code>trackers/{uid}/apps/upskilling_tracker</code> and already includes your <code>fintrack-db4a6</code> config.
+    </p>
+    <pre style="margin-bottom:12px;">rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /trackers/{userId}/{document=**} {
+      allow read, write: if request.auth != null &amp;&amp; request.auth.uid == userId;
+    }
+  }
+}</pre>
+    <p style="font-size:0.85rem;color:var(--muted);">
+      1. Enable Email/Password auth in Firebase Console and add your user account.<br/>
+      2. Upload both HTML files to a GitHub repository and enable GitHub Pages (main branch, /root).<br/>
+      3. Sign in on your MSI Bravo 15 B5ED, Xiaomi 14T, Redmi Note 13, and Xiaomi Pad 6 to sync.
+    </p>
+  </div>
+</div>
+
+<script>
+  const LOCAL_KEY = "hazeeq_upskilling_tracker_v1";
+  const todayStr = new Date().toISOString().slice(0, 10);
+
+  const DEFAULT_STATE = {
+    milestones: [
+      { id: "m1", week: "Week 1: Python Excel & PDF Parsing", track: "Python Automation", title: "Set up pandas & openpyxl to clean multi-sheet supplier Excel quotes", done: false },
+      { id: "m2", week: "Week 1: Python Excel & PDF Parsing", track: "Python Automation", title: "Extract tables & specs from sample PDF datasheets with pdfplumber/PyMuPDF", done: false },
+      { id: "m3", week: "Week 1: Python Excel & PDF Parsing", track: "Python Automation", title: "Build automated vendor comparison Excel generator & highlight lowest unit cost", done: false },
+      { id: "m4", week: "Week 1: Python Excel & PDF Parsing", track: "Technical & Script Copywriting", title: "Draft 1 technical explainer or script sample in Google Docs", done: false },
+      { id: "m5", week: "Week 2: Power BI Modeling & DAX", track: "Power BI DAX", title: "Structure star schema (FactBOM + DimVendor/DimItem) & Power Query folder refresh", done: false },
+      { id: "m6", week: "Week 2: Power BI Modeling & DAX", track: "Power BI DAX", title: "Write SUMX cost, DIVIDE margin %, and CALCULATE/ALL lowest-bid DAX measures", done: false },
+      { id: "m7", week: "Week 2: Power BI Modeling & DAX", track: "Power BI DAX", title: "Build 2-page Tender Cost & Compliance Power BI report with subsystem slicers", done: false },
+      { id: "m8", week: "Week 2: Power BI Modeling & DAX", track: "DaVinci Resolve Short-Form", title: "Save a 9:16 vertical editing & caption template on MSI Bravo 15 B5ED", done: false },
+      { id: "m9", week: "Week 3: Pipeline & Remote Packaging", track: "Python Automation", title: "Link Python Excel output directly into Power BI + add FX/contingency what-if slider", done: false },
+      { id: "m10", week: "Week 3: Pipeline & Remote Packaging", track: "Power BI DAX", title: "Create 2 anonymized portfolio case studies (zero confidential company data)", done: false },
+      { id: "m11", week: "Week 3: Pipeline & Remote Packaging", track: "Technical & Script Copywriting", title: "Finalize 2 fixed-scope remote micro-service offers & cold pitch script", done: false },
+      { id: "m12", week: "Week 3: Pipeline & Remote Packaging", track: "DaVinci Resolve Short-Form", title: "Publish portfolio link & send first batch of remote pitches", done: false }
+    ],
+    studyLogs: [
+      { id: "s1", date: todayStr, track: "Power BI DAX", hours: 1.5, note: "Reviewed star schema & lowest-bid DAX patterns" }
+    ],
+    portfolio: [
+      { id: "p1", title: "Multi-Vendor BOM & Lowest-Bid Comparison Workbook", track: "Python Automation", status: "In Progress", link: "" },
+      { id: "p2", title: "Interactive Tender Cost & FX Sensitivity Dashboard", track: "Power BI DAX", status: "Planned", link: "" },
+      { id: "p3", title: "Industrial Power / Short-Form Script Sample Pack", track: "Technical & Script Copywriting", status: "Planned", link: "" }
+    ],
+    leads: []
+  };
+
+  function loadLocalState() {
+    try {
+      const raw = localStorage.getItem(LOCAL_KEY);
+      if (!raw) return structuredClone(DEFAULT_STATE);
+      const parsed = JSON.parse(raw);
+      return {
+        milestones: Array.isArray(parsed.milestones) ? parsed.milestones : structuredClone(DEFAULT_STATE.milestones),
+        studyLogs: Array.isArray(parsed.studyLogs) ? parsed.studyLogs : [],
+        portfolio: Array.isArray(parsed.portfolio) ? parsed.portfolio : [],
+        leads: Array.isArray(parsed.leads) ? parsed.leads : []
+      };
+    } catch {
+      return structuredClone(DEFAULT_STATE);
+    }
+  }
+
+  let state = loadLocalState();
+
+  function saveState(nextState) {
+    state = nextState;
+    localStorage.setItem(LOCAL_KEY, JSON.stringify(state));
+    if (typeof window.cloudSaveState === "function") {
+      window.cloudSaveState(state);
+    }
+    renderAll();
+  }
+
+  window.loadAndRenderFromStorage = function(remoteState) {
+    if (!remoteState || typeof remoteState !== "object") return;
+    state = {
+      milestones: Array.isArray(remoteState.milestones) ? remoteState.milestones : state.milestones,
+      studyLogs: Array.isArray(remoteState.studyLogs) ? remoteState.studyLogs : [],
+      portfolio: Array.isArray(remoteState.portfolio) ? remoteState.portfolio : [],
+      leads: Array.isArray(remoteState.leads) ? remoteState.leads : []
+    };
+    localStorage.setItem(LOCAL_KEY, JSON.stringify(state));
+    renderAll();
+  };
+
+  function renderKPIs() {
+    const totalM = state.milestones.length;
+    const doneM = state.milestones.filter(m => m.done).length;
+    const pctM = totalM ? Math.round((doneM / totalM) * 100) : 0;
+    document.getElementById("kpi-sprint").textContent = `${doneM} / ${totalM}`;
+    document.getElementById("kpi-sprint-sub").textContent = `${pctM}% milestones complete`;
+    document.getElementById("bar-sprint").style.width = `${pctM}%`;
+
+    const cutoff = new Date();
+    cutoff.setDate(cutoff.getDate() - 7);
+    const cutoffStr = cutoff.toISOString().slice(0, 10);
+    const hrs7d = state.studyLogs
+      .filter(l => l.date >= cutoffStr)
+      .reduce((acc, l) => acc + (Number(l.hours) || 0), 0);
+    const cap = 6.0;
+    const pctH = Math.min(100, Math.round((hrs7d / cap) * 100));
+    document.getElementById("kpi-hours").textContent = `${hrs7d.toFixed(1)}h / ${cap.toFixed(1)}h`;
+    document.getElementById("kpi-hours-sub").textContent = hrs7d > cap ? "Above 6h weekly cap!" : "Within 4–6 hr/wk target";
+    document.getElementById("bar-hours").style.width = `${pctH}%`;
+
+    const pill = document.getElementById("hours-status-pill");
+    if (hrs7d > cap) {
+      pill.textContent = "Over 6h/wk Cap";
+      pill.className = "badge warn";
+    } else if (hrs7d >= 4) {
+      pill.textContent = "On Target (4–6h/wk)";
+      pill.className = "badge ok";
+    } else {
+      pill.textContent = "Below 4h/wk Target";
+      pill.className = "badge off";
+    }
+
+    const readyP = state.portfolio.filter(p => p.status === "Ready").length;
+    document.getElementById("kpi-portfolio").textContent = `${readyP} / ${state.portfolio.length} Ready`;
+
+    const activeEst = state.leads
+      .filter(l => l.stage === "Active Retainer" || l.stage === "Trial")
+      .reduce((acc, l) => acc + (Number(l.rate) || 0), 0);
+    document.getElementById("kpi-pipeline").textContent = `RM ${activeEst.toLocaleString()} / mo`;
+    document.getElementById("kpi-leads-count").textContent = `${state.leads.length} total leads/clients`;
+  }
+
+  function renderSprint() {
+    const trackFilter = document.getElementById("filter-track").value;
+    const container = document.getElementById("sprint-list");
+    const weeks = [
+      "Week 1: Python Excel & PDF Parsing",
+      "Week 2: Power BI Modeling & DAX",
+      "Week 3: Pipeline & Remote Packaging"
+    ];
+
+    container.innerHTML = weeks.map(wk => {
+      const items = state.milestones.filter(m => m.week === wk && (trackFilter === "ALL" || m.track === trackFilter));
+      if (!items.length) return "";
+      return `
+        <div class="week-block">
+          <div class="week-title">${escapeHtml(wk)}</div>
+          ${items.map(m => `
+            <div class="task-item">
+              <label>
+                <input type="checkbox" ${m.done ? "checked" : ""} data-toggle-milestone="${m.id}" />
+                <span class="${m.done ? "done-text" : ""}">
+                  ${escapeHtml(m.title)}
+                  <span class="tag">${escapeHtml(m.track)}</span>
+                </span>
+              </label>
+              <button type="button" class="danger" data-del-milestone="${m.id}">Remove</button>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }).join("") || `<p style="color:var(--muted);margin-bottom:14px;">No milestones match this filter.</p>`;
+  }
+
+  function renderHours() {
+    const tbody = document.getElementById("hours-tbody");
+    const sorted = [...state.studyLogs].sort((a, b) => b.date.localeCompare(a.date));
+    tbody.innerHTML = sorted.length ? sorted.map(s => `
+      <tr>
+        <td>${escapeHtml(s.date)}</td>
+        <td><span class="tag" style="margin-left:0;">${escapeHtml(s.track)}</span></td>
+        <td><strong>${Number(s.hours).toFixed(2)}h</strong></td>
+        <td>${escapeHtml(s.note)}</td>
+        <td><button type="button" class="danger" data-del-log="${s.id}">Delete</button></td>
+      </tr>
+    `).join("") : `<tr><td colspan="5" style="color:var(--muted);">No sessions logged yet.</td></tr>`;
+  }
+
+  function renderPipeline() {
+    const pBody = document.getElementById("portfolio-tbody");
+    pBody.innerHTML = state.portfolio.length ? state.portfolio.map(p => `
+      <tr>
+        <td><strong>${escapeHtml(p.title)}</strong></td>
+        <td>${escapeHtml(p.track)}</td>
+        <td>
+          <select data-port-status="${p.id}">
+            <option value="Planned" ${p.status === "Planned" ? "selected" : ""}>Planned</option>
+            <option value="In Progress" ${p.status === "In Progress" ? "selected" : ""}>In Progress</option>
+            <option value="Ready" ${p.status === "Ready" ? "selected" : ""}>Ready</option>
+          </select>
+        </td>
+        <td>${p.link ? `<a href="${escapeAttr(p.link)}" target="_blank" rel="noopener" style="color:var(--accent);">Open Link</a>` : `<span style="color:var(--muted);">—</span>`}</td>
+        <td><button type="button" class="danger" data-del-port="${p.id}">Delete</button></td>
+      </tr>
+    `).join("") : `<tr><td colspan="5" style="color:var(--muted);">No portfolio items yet.</td></tr>`;
+
+    const lBody = document.getElementById("leads-tbody");
+    lBody.innerHTML = state.leads.length ? state.leads.map(l => `
+      <tr>
+        <td><strong>${escapeHtml(l.client)}</strong></td>
+        <td>${escapeHtml(l.channel)}</td>
+        <td>RM ${Number(l.rate || 0).toLocaleString()}</td>
+        <td>
+          <select data-lead-stage="${l.id}">
+            <option value="Pitching" ${l.stage === "Pitching" ? "selected" : ""}>Pitching</option>
+            <option value="Trial" ${l.stage === "Trial" ? "selected" : ""}>Trial</option>
+            <option value="Active Retainer" ${l.stage === "Active Retainer" ? "selected" : ""}>Active Retainer</option>
+            <option value="Completed" ${l.stage === "Completed" ? "selected" : ""}>Completed</option>
+          </select>
+        </td>
+        <td><button type="button" class="danger" data-del-lead="${l.id}">Delete</button></td>
+      </tr>
+    `).join("") : `<tr><td colspan="5" style="color:var(--muted);">No remote leads logged yet.</td></tr>`;
+  }
+
+  function renderAll() {
+    renderKPIs();
+    renderSprint();
+    renderHours();
+    renderPipeline();
+  }
+
+  function escapeHtml(str) {
+    return String(str ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+  }
+  function escapeAttr(str) {
+    const clean = String(str ?? "").trim();
+    if (/^https?:\/\//i.test(clean)) return escapeHtml(clean);
+    return "#";
+  }
+
+  // Tabs
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById(`tab-${btn.dataset.tab}`).classList.add("active");
+    });
+  });
+
+  document.getElementById("filter-track").addEventListener("change", renderSprint);
+
+  // Sprint events
+  document.getElementById("sprint-list").addEventListener("change", e => {
+    const id = e.target.dataset.toggleMilestone;
+    if (!id) return;
+    const next = {
+      ...state,
+      milestones: state.milestones.map(m => m.id === id ? { ...m, done: e.target.checked } : m)
+    };
+    saveState(next);
+  });
+
+  document.getElementById("sprint-list").addEventListener("click", e => {
+    const id = e.target.dataset.delMilestone;
+    if (!id) return;
+    saveState({ ...state, milestones: state.milestones.filter(m => m.id !== id) });
+  });
+
+  document.getElementById("add-task-form").addEventListener("submit", e => {
+    e.preventDefault();
+    const title = document.getElementById("task-title").value.trim();
+    if (!title) return;
+    const item = {
+      id: "m_" + Date.now(),
+      week: document.getElementById("task-week").value,
+      track: document.getElementById("task-track").value,
+      title,
+      done: false
+    };
+    document.getElementById("task-title").value = "";
+    saveState({ ...state, milestones: [...state.milestones, item] });
+  });
+
+  // Hours events
+  document.getElementById("log-date").value = todayStr;
+  document.getElementById("log-hours-form").addEventListener("submit", e => {
+    e.preventDefault();
+    const entry = {
+      id: "s_" + Date.now(),
+      date: document.getElementById("log-date").value,
+      track: document.getElementById("log-track").value,
+      hours: parseFloat(document.getElementById("log-hours").value) || 0,
+      note: document.getElementById("log-note").value.trim()
+    };
+    document.getElementById("log-hours").value = "";
+    document.getElementById("log-note").value = "";
+    saveState({ ...state, studyLogs: [...state.studyLogs, entry] });
+  });
+
+  document.getElementById("hours-tbody").addEventListener("click", e => {
+    const id = e.target.dataset.delLog;
+    if (!id) return;
+    saveState({ ...state, studyLogs: state.studyLogs.filter(s => s.id !== id) });
+  });
+
+  // Portfolio & Leads events
+  document.getElementById("add-portfolio-form").addEventListener("submit", e => {
+    e.preventDefault();
+    const item = {
+      id: "p_" + Date.now(),
+      title: document.getElementById("port-title").value.trim(),
+      track: document.getElementById("port-track").value,
+      status: document.getElementById("port-status").value,
+      link: document.getElementById("port-link").value.trim()
+    };
+    document.getElementById("port-title").value = "";
+    document.getElementById("port-link").value = "";
+    saveState({ ...state, portfolio: [...state.portfolio, item] });
+  });
+
+  document.getElementById("portfolio-tbody").addEventListener("change", e => {
+    const id = e.target.dataset.portStatus;
+    if (!id) return;
+    saveState({
+      ...state,
+      portfolio: state.portfolio.map(p => p.id === id ? { ...p, status: e.target.value } : p)
+    });
+  });
+
+  document.getElementById("portfolio-tbody").addEventListener("click", e => {
+    const id = e.target.dataset.delPort;
+    if (!id) return;
+    saveState({ ...state, portfolio: state.portfolio.filter(p => p.id !== id) });
+  });
+
+  document.getElementById("add-lead-form").addEventListener("submit", e => {
+    e.preventDefault();
+    const lead = {
+      id: "l_" + Date.now(),
+      client: document.getElementById("lead-client").value.trim(),
+      channel: document.getElementById("lead-channel").value,
+      rate: parseFloat(document.getElementById("lead-rate").value) || 0,
+      stage: document.getElementById("lead-stage").value
+    };
+    document.getElementById("lead-client").value = "";
+    document.getElementById("lead-rate").value = "";
+    saveState({ ...state, leads: [...state.leads, lead] });
+  });
+
+  document.getElementById("leads-tbody").addEventListener("change", e => {
+    const id = e.target.dataset.leadStage;
+    if (!id) return;
+    saveState({
+      ...state,
+      leads: state.leads.map(l => l.id === id ? { ...l, stage: e.target.value } : l)
+    });
+  });
+
+  document.getElementById("leads-tbody").addEventListener("click", e => {
+    const id = e.target.dataset.delLead;
+    if (!id) return;
+    saveState({ ...state, leads: state.leads.filter(l => l.id !== id) });
+  });
+
+  // Copy buttons
+  document.querySelectorAll("[data-copy]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const txt = document.getElementById(btn.dataset.copy).textContent;
+      navigator.clipboard?.writeText(txt);
+      const prev = btn.textContent;
+      btn.textContent = "Copied!";
+      setTimeout(() => btn.textContent = prev, 1200);
+    });
+  });
+
+  // JSON Export / Import
+  document.getElementById("btn-export").addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `upskilling-tracker-${todayStr}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  document.getElementById("btn-import-trigger").addEventListener("click", () => {
+    document.getElementById("import-file").click();
+  });
+
+  document.getElementById("import-file").addEventListener("change", async e => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const imported = JSON.parse(text);
+      saveState(imported);
+    } catch {
+      alert("Invalid JSON backup file.");
+    }
+    e.target.value = "";
+  });
+
+  // Guide modal
+  const modal = document.getElementById("guide-modal");
+  document.getElementById("btn-guide").addEventListener("click", () => modal.classList.add("open"));
+  document.getElementById("btn-close-guide").addEventListener("click", () => modal.classList.remove("open"));
+  modal.addEventListener("click", e => { if (e.target === modal) modal.classList.remove("open"); });
+
+  renderAll();
+</script>
+
+<!-- Firebase JS SDK v13.4.0 Modular ESM Cloud Sync -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+  import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+  import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+  // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+  const firebaseConfig = {
+    apiKey: "AIzaSyD2m8-LkcTDfigsDUBLLMjg6kpQzg96P2w",
+    authDomain: "fintrack-db4a6.firebaseapp.com",
+    projectId: "fintrack-db4a6",
+    storageBucket: "fintrack-db4a6.firebasestorage.app",
+    messagingSenderId: "1091926145392",
+    appId: "1:1091926145392:web:b2be9bbd7722b129d8f7b5",
+    measurementId: "G-20KCC0JL75"
+  };
+
+  const TRACKER_DOC_ID = "upskilling_tracker";
+  const LOCAL_KEY = "hazeeq_upskilling_tracker_v1";
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  let currentUser = null;
+  let unsubscribeSnapshot = null;
+  let isApplyingRemote = false;
+
+  const statusEl = document.getElementById("sync-status");
+  const emailEl = document.getElementById("auth-email");
+  const passEl = document.getElementById("auth-pass");
+  const loginBtn = document.getElementById("btn-login");
+  const logoutBtn = document.getElementById("btn-logout");
+
+  function setStatus(text, cls) {
+    statusEl.textContent = text;
+    statusEl.className = `badge ${cls}`;
+  }
+
+  window.cloudSaveState = async function(stateObj) {
+    localStorage.setItem(LOCAL_KEY, JSON.stringify(stateObj));
+    if (!currentUser || isApplyingRemote) return;
+    try {
+      setStatus("Saving...", "warn");
+      await setDoc(doc(db, "trackers", currentUser.uid, "apps", TRACKER_DOC_ID), {
+        payload: JSON.stringify(stateObj),
+        updatedAt: Date.now()
+      });
+      setStatus("Synced", "ok");
+    } catch (err) {
+      console.error(err);
+      setStatus("Sync Error", "warn");
+    }
+  };
+
+  loginBtn.addEventListener("click", async () => {
+    const email = emailEl.value.trim();
+    const pass = passEl.value;
+    if (!email || !pass) return alert("Enter your Firebase email and password.");
+    try {
+      setStatus("Signing in...", "warn");
+      await signInWithEmailAndPassword(auth, email, pass);
+      passEl.value = "";
+    } catch (err) {
+      setStatus("Login Failed", "warn");
+      alert(err.message);
+    }
+  });
+
+  logoutBtn.addEventListener("click", async () => {
+    await signOut(auth);
+  });
+
+  onAuthStateChanged(auth, (user) => {
+    currentUser = user;
+    if (unsubscribeSnapshot) {
+      unsubscribeSnapshot();
+      unsubscribeSnapshot = null;
+    }
+
+    if (!user) {
+      setStatus("Offline (Local)", "off");
+      loginBtn.style.display = "inline-block";
+      emailEl.style.display = "inline-block";
+      passEl.style.display = "inline-block";
+      logoutBtn.style.display = "none";
+      return;
+    }
+
+    loginBtn.style.display = "none";
+    emailEl.style.display = "none";
+    passEl.style.display = "none";
+    logoutBtn.style.display = "inline-block";
+    setStatus("Connecting...", "warn");
+
+    const docRef = doc(db, "trackers", user.uid, "apps", TRACKER_DOC_ID);
+    unsubscribeSnapshot = onSnapshot(docRef, (snap) => {
+      if (!snap.exists()) {
+        const localRaw = localStorage.getItem(LOCAL_KEY);
+        if (localRaw) {
+          window.cloudSaveState(JSON.parse(localRaw));
+        } else {
+          setStatus("Synced", "ok");
+        }
+        return;
+      }
+      try {
+        isApplyingRemote = true;
+        const remoteState = JSON.parse(snap.data().payload);
+        localStorage.setItem(LOCAL_KEY, JSON.stringify(remoteState));
+        if (typeof window.loadAndRenderFromStorage === "function") {
+          window.loadAndRenderFromStorage(remoteState);
+        }
+        setStatus("Synced", "ok");
+      } catch (err) {
+        console.error(err);
+        setStatus("Sync Error", "warn");
+      } finally {
+        isApplyingRemote = false;
+      }
+    }, (err) => {
+      console.error(err);
+      setStatus("Sync Error", "warn");
+    });
+  });
+</script>
+</body>
+</html>
